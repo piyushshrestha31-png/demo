@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Shop</title>
+  <style>
+    :root{--accent:#2b8aef;--muted:#666}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:0;background:#f7f7f7;color:#111}
+    header{background:#fff;border-bottom:1px solid #e6e6e6;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:700;color:var(--accent)}
+    .container{display:flex;gap:1rem;padding:1rem 2rem}
+    .products{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+    .card{background:#fff;border:1px solid #e6e6e6;padding:1rem;border-radius:8px;display:flex;flex-direction:column}
+    .card img{width:100%;height:140px;object-fit:cover;border-radius:6px}
+    .card h3{margin:.5rem 0 .25rem;font-size:1rem}
+    .card p{margin:0 .0 .5rem;font-size:.9rem;color:var(--muted)}
+    .card .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+    button{background:var(--accent);color:#fff;border:0;padding:.5rem .75rem;border-radius:6px;cursor:pointer}
+    aside.cart{width:320px;background:#fff;border:1px solid #e6e6e6;padding:1rem;border-radius:8px;height:fit-content}
+    .cart h2{margin:0 0 .5rem}
+    .cart-list{list-style:none;padding:0;margin:0 0 1rem}
+    .cart-list li{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px dashed #eee}
+    .total{font-weight:700;text-align:right}
+    footer{padding:1rem 2rem;text-align:center;color:var(--muted);font-size:.9rem}
+    @media(max-width:900px){.container{flex-direction:column}.cart{width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Simple Shop</div>
+    <nav>
+      <button id="view-cart">View Cart (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="products" id="products"></section>
+    <aside class="cart" id="cart">
+      <h2>Your Cart</h2>
+      <ul class="cart-list" id="cart-list"></ul>
+      <div class="total">Total: $<span id="cart-total">0.00</span></div>
+      <div style="margin-top:1rem;display:flex;gap:.5rem;"><button id="checkout">Checkout</button><button id="clear" style="background:#eee;color:#111">Clear</button></div>
+    </aside>
+  </main>
+
+  <footer>Built for demo purposes — open this file in a browser to try it.</footer>
+
+  <script>
+    const productsEl = document.getElementById('products');
+    const cartListEl = document.getElementById('cart-list');
+    const cartTotalEl = document.getElementById('cart-total');
+    const cartCountEl = document.getElementById('cart-count');
+
+    // Sample products
+    const products = [
+      {id:1,name:'Classic Sneakers',price:59.99,src:'https://picsum.photos/seed/s1/400/300'},
+      {id:2,name:'Denim Jacket',price:89.00,src:'https://picsum.photos/seed/s2/400/300'},
+      {id:3,name:'Leather Wallet',price:29.5,src:'https://picsum.photos/seed/s3/400/300'},
+      {id:4,name:'Sunglasses',price:19.99,src:'https://picsum.photos/seed/s4/400/300'},
+      {id:5,name:'Backpack',price:49.5,src:'https://picsum.photos/seed/s5/400/300'}
+    ];
+
+    const cart = new Map();
+
+    function renderProducts(){
+      productsEl.innerHTML = '';
+      for(const p of products){
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${p.src}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>$${p.price.toFixed(2)}</p>
+          <div class="meta"><div style="color:var(--muted)">In stock</div><button data-id="${p.id}">Add</button></div>
+        `;
+        card.querySelector('button').addEventListener('click',()=>addToCart(p));
+        productsEl.appendChild(card);
+      }
+    }
+
+    function addToCart(product){
+      const entry = cart.get(product.id) || {product,qty:0};
+      entry.qty += 1;
+      cart.set(product.id,entry);
+      renderCart();
+    }
+
+    function renderCart(){
+      cartListEl.innerHTML = '';
+      let total = 0, count = 0;
+      for(const {product,qty} of cart.values()){
+        const li = document.createElement('li');
+        li.innerHTML = `${product.name} x ${qty} <strong>$${(product.price*qty).toFixed(2)}</strong>`;
+        cartListEl.appendChild(li);
+        total += product.price * qty;
+        count += qty;
+      }
+      cartTotalEl.textContent = total.toFixed(2);
+      cartCountEl.textContent = count;
+    }
+
+    document.getElementById('clear').addEventListener('click',()=>{cart.clear();renderCart();});
+    document.getElementById('checkout').addEventListener('click',()=>alert('Checkout not implemented in demo'));
+    document.getElementById('view-cart').addEventListener('click',()=>{
+      document.getElementById('cart').scrollIntoView({behavior:'smooth'});
+    });
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
